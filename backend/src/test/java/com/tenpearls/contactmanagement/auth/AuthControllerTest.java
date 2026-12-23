@@ -3,6 +3,7 @@ package com.tenpearls.contactmanagement.auth;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -108,6 +109,7 @@ class AuthControllerTest {
     void protectedEndpoint_withoutToken_returnsUnauthorized() throws Exception {
         mockMvc.perform(get("/api/contacts"))
                 .andExpect(status().isUnauthorized())
+                .andExpect(header().string("WWW-Authenticate", "Bearer"))
                 .andExpect(jsonPath("$.success").value(false));
     }
 
@@ -123,6 +125,20 @@ class AuthControllerTest {
 
         // No contacts endpoint exists yet, so a request that gets past security ends in 404, not 401.
         mockMvc.perform(get("/api/contacts").header("Authorization", "Bearer " + matcher.group(1)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void protectedEndpoint_acceptsLowercaseBearerScheme() throws Exception {
+        String response = mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"lowercase@test.com\",\"password\":\"password123\"}"))
+                .andReturn().getResponse().getContentAsString();
+
+        Matcher matcher = Pattern.compile("\"token\":\"([^\"]+)\"").matcher(response);
+        assertThat(matcher.find()).isTrue();
+
+        mockMvc.perform(get("/api/contacts").header("Authorization", "bearer " + matcher.group(1)))
                 .andExpect(status().isNotFound());
     }
 }

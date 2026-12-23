@@ -2,10 +2,9 @@ package com.tenpearls.contactmanagement.security;
 
 import com.tenpearls.contactmanagement.user.repository.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.time.Instant;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -37,22 +36,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((request, response, e) ->
-                                writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "Authentication required"))
+                        .authenticationEntryPoint((request, response, e) -> {
+                            response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+                            ErrorResponseWriter.write(response, HttpServletResponse.SC_UNAUTHORIZED,
+                                    "Authentication required");
+                        })
                         .accessDeniedHandler((request, response, e) ->
-                                writeError(response, HttpServletResponse.SC_FORBIDDEN, "Access denied")))
+                                ErrorResponseWriter.write(response, HttpServletResponse.SC_FORBIDDEN,
+                                        "Access denied")))
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository),
                         UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
-    }
-
-    // Messages are fixed strings, so no JSON escaping is needed.
-    private static void writeError(HttpServletResponse response, int status, String message) throws IOException {
-        response.setStatus(status);
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
-        response.getWriter().write("{\"success\":false,\"message\":\"" + message
-                + "\",\"data\":null,\"timestamp\":\"" + Instant.now() + "\"}");
     }
 }

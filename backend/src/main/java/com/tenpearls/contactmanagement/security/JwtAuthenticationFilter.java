@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -39,7 +40,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
 
-        if (header != null && header.startsWith(BEARER_PREFIX)) {
+        // The scheme name is case-insensitive (RFC 9110); the token itself is left unchanged.
+        if (header != null && header.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length())) {
             try {
                 Long userId = jwtService.extractUserId(header.substring(BEARER_PREFIX.length()));
                 userRepository.findById(userId).ifPresent(user -> {
@@ -50,6 +52,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 });
             } catch (JwtException | IllegalArgumentException ex) {
                 log.debug("Rejected invalid JWT: {}", ex.getMessage());
+            } catch (DataAccessException ex) {
+                // A database outage is a server error, not a credential problem: don't report it as a 401.
+                log.error("Could not load user while authenticating token", ex);
+                ErrorResponseWriter.write(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                        "An unexpected error occurred");
+                return;
             }
         }
 

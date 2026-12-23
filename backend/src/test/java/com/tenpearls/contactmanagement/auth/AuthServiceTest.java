@@ -68,6 +68,18 @@ class AuthServiceTest {
     }
 
     @Test
+    void register_withPasswordOver72Bytes_isRejected() {
+        // 37 characters, but 74 bytes in UTF-8, which BCrypt can't handle.
+        String longPassword = "\u00e9".repeat(37);
+
+        assertThatThrownBy(() -> authService.register(new RegisterRequest("a@test.com", null, longPassword)))
+                .isInstanceOf(BadRequestException.class);
+
+        verify(passwordEncoder, never()).encode(any());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
     void register_withExistingEmail_isRejected() {
         when(userRepository.existsByEmail("a@test.com")).thenReturn(true);
 

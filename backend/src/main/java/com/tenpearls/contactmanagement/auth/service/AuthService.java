@@ -9,6 +9,7 @@ import com.tenpearls.contactmanagement.common.exception.UnauthorizedException;
 import com.tenpearls.contactmanagement.security.JwtService;
 import com.tenpearls.contactmanagement.user.entity.User;
 import com.tenpearls.contactmanagement.user.repository.UserRepository;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,9 @@ public class AuthService {
 
     private static final String TOKEN_TYPE = "Bearer";
 
+    // BCrypt rejects passwords longer than 72 bytes (not characters).
+    private static final int MAX_PASSWORD_BYTES = 72;
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -35,6 +39,9 @@ public class AuthService {
 
         if (email == null && phone == null) {
             throw new BadRequestException("Either email or phone number is required");
+        }
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw new BadRequestException("Password is too long");
         }
         if (email != null && userRepository.existsByEmail(email)) {
             throw new DuplicateResourceException("Email is already registered");

@@ -12,3 +12,11 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+app:
+  jwt:
+    # Must be at least 32 characters. Supply it via the JWT_SECRET environment variable.
+    secret: "${JWT_SECRET}"
+    expiration-ms: 3600000
+  cors:
+    allowed-origins: "http://localhost:5173"

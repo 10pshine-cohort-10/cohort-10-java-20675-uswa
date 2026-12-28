@@ -51,7 +51,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 });
             } catch (JwtException | IllegalArgumentException ex) {
-                log.debug("Rejected invalid JWT: {}", ex.getMessage());
+               log.debug("Rejected invalid JWT: {}", ex.getClass().getSimpleName());
             } catch (DataAccessException ex) {
                 // A database outage is a server error, not a credential problem: don't report it as a 401.
                 log.error("Could not load user while authenticating token", ex);

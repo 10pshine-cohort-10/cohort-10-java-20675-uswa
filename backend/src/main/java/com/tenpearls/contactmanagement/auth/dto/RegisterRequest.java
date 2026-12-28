@@ -13,7 +13,7 @@ public record RegisterRequest(
         @Size(max = 255, message = "Email must be at most 255 characters")
         String email,
 
-        @Pattern(regexp = "^\\+?[0-9]{7,15}$", message = "Phone must be 7 to 15 digits, with an optional leading +")
+       @Pattern(regexp = "^(\\+?[0-9]{7,15})?$", message = "Phone must be 7 to 15 digits, with an optional leading +")
         String phone,
 
         @NotBlank(message = "Password is required")

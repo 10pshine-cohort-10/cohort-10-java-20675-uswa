@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
+import AuthShell from '../components/AuthShell.jsx'
 import FormField from '../components/FormField.jsx'
 import { useAuth } from '../auth/useAuth.js'
 
@@ -60,10 +61,16 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="auth-page">
-      <form className="card auth-card" onSubmit={handleSubmit} noValidate>
-        <h1>Create an account</h1>
-        <p className="hint">Register with an email address, a phone number, or both.</p>
+    <AuthShell
+      title="Create your account"
+      subtitle="Register with an email address, a phone number, or both."
+      footer={
+        <>
+          Already registered? <Link to="/login">Log in</Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate>
         <Alert>{error.message}</Alert>
         <FormField
           id="email"
@@ -108,13 +115,10 @@ export default function RegisterPage() {
           error={error.fields.confirmPassword}
           required
         />
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? 'Creating account...' : 'Register'}
+        <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+          {submitting ? 'Creating account...' : 'Create account'}
         </button>
-        <p className="auth-switch">
-          Already have an account? <Link to="/login">Log in</Link>
-        </p>
       </form>
-    </div>
+    </AuthShell>
   )
 }

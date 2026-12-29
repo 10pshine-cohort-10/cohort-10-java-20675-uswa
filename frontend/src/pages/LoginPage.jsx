@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
+import AuthShell from '../components/AuthShell.jsx'
 import FormField from '../components/FormField.jsx'
 import { useAuth } from '../auth/useAuth.js'
 
@@ -33,9 +34,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-page">
-      <form className="card auth-card" onSubmit={handleSubmit} noValidate>
-        <h1>Log in</h1>
+    <AuthShell
+      title="Welcome back"
+      subtitle="Log in to see your contacts."
+      footer={
+        <>
+          New here? <Link to="/register">Create an account</Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate>
         <Alert>{error.message}</Alert>
         <FormField
           id="identifier"
@@ -58,13 +66,10 @@ export default function LoginPage() {
           error={error.fields.password}
           required
         />
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
+        <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
           {submitting ? 'Logging in...' : 'Log in'}
         </button>
-        <p className="auth-switch">
-          No account yet? <Link to="/register">Register</Link>
-        </p>
       </form>
-    </div>
+    </AuthShell>
   )
 }

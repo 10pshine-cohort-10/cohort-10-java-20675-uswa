@@ -27,41 +27,62 @@ export default function ProfilePage() {
 
   function handlePasswordChanged() {
     setShowModal(false)
-    setNotice('Your password was changed successfully.')
+    setNotice('Your password was changed.')
   }
 
   const loading = !profile && !loadError
+  const displayName = profile ? (profile.email ?? profile.phone) : ''
 
   return (
-    <section className="card">
-      <h1>My profile</h1>
-      <Alert type="success">{notice}</Alert>
-      <Alert>{loadError}</Alert>
-      {loading && <p className="hint">Loading...</p>}
-
-      {profile && (
-        <dl className="details">
-          <dt>Email</dt>
-          <dd>{profile.email ?? 'Not set'}</dd>
-          <dt>Phone</dt>
-          <dd>{profile.phone ?? 'Not set'}</dd>
-          <dt>Member since</dt>
-          <dd>{new Date(profile.createdAt).toLocaleDateString()}</dd>
-        </dl>
-      )}
-
-      <div className="actions">
-        <button type="button" className="btn btn-primary" onClick={() => setShowModal(true)}>
-          Change password
-        </button>
-        <button type="button" className="btn btn-secondary" onClick={logout}>
-          Logout
-        </button>
+    <>
+      <div className="page-head">
+        <h1>Profile</h1>
+        <p className="hint">Your account details and security.</p>
       </div>
+
+      <section className="card profile">
+        <Alert type="success">{notice}</Alert>
+        <Alert>{loadError}</Alert>
+        {loading && <p className="hint">Loading your details...</p>}
+
+        {profile && (
+          <>
+            <div className="profile-head">
+              <span className="avatar" aria-hidden="true">
+                {displayName.charAt(0).toUpperCase()}
+              </span>
+              <p className="profile-name">{displayName}</p>
+            </div>
+            <dl className="details">
+              <div className="detail-row">
+                <dt>Email</dt>
+                <dd>{profile.email ?? 'Not set'}</dd>
+              </div>
+              <div className="detail-row">
+                <dt>Phone</dt>
+                <dd>{profile.phone ?? 'Not set'}</dd>
+              </div>
+              <div className="detail-row">
+                <dt>Member since</dt>
+                <dd>{new Date(profile.createdAt).toLocaleDateString()}</dd>
+              </div>
+            </dl>
+          </>
+        )}
+
+        <div className="actions">
+          <button type="button" className="btn btn-primary" onClick={() => setShowModal(true)}>
+            Change password
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={logout}>
+            Log out
+          </button>
+        </div>
+      </section>
 
       {showModal && (
         <ChangePasswordModal onClose={() => setShowModal(false)} onSuccess={handlePasswordChanged} />
       )}
-    </section>
+    </>
   )
 }

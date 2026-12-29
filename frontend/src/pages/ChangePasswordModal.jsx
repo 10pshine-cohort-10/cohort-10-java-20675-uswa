@@ -79,7 +79,7 @@ export default function ChangePasswordModal({ onClose, onSuccess }) {
             Cancel
           </button>
           <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? 'Resetting...' : 'Reset password'}
+            {submitting ? 'Saving...' : 'Reset password'}
           </button>
         </div>
       </form>

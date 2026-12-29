@@ -79,6 +79,17 @@ class ContactControllerTest {
     }
 
     @Test
+    void create_withNullEmailElement_returnsBadRequest() throws Exception {
+        String token = registerAndGetToken(mockMvc, uniqueEmail());
+
+        mockMvc.perform(post("/api/contacts")
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"firstName\":\"Ali\",\"lastName\":\"Khan\",\"emails\":[null]}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void list_isPaginatedAndSearchable() throws Exception {
         String token = registerAndGetToken(mockMvc, uniqueEmail());
         createContact(token, "Ali", "Khan");

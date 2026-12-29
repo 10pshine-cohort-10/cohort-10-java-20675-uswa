@@ -39,7 +39,7 @@ public class ContactService {
         Pageable pageable = PageRequest.of(
                 Math.max(page, 0),
                 Math.min(Math.max(size, 1), MAX_PAGE_SIZE),
-                Sort.by("lastName", "firstName"));
+                Sort.by("lastName", "firstName", "id"));
 
         Page<Contact> contacts = (search == null || search.isBlank())
                 ? contactRepository.findByUserId(userId, pageable)
@@ -80,6 +80,9 @@ public class ContactService {
         contact.getEmails().clear();
         contact.getPhones().clear();
         addChildren(contact, request);
+
+        // Flush so the response shows the new updatedAt value written by this transaction.
+        contactRepository.flush();
 
         log.info("Contact updated: id={}, userId={}", contactId, userId);
         return toResponse(contact);

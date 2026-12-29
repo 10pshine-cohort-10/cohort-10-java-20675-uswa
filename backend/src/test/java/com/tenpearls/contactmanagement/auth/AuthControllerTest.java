@@ -123,8 +123,8 @@ class AuthControllerTest {
         Matcher matcher = Pattern.compile("\"token\":\"([^\"]+)\"").matcher(response);
         assertThat(matcher.find()).isTrue();
 
-        // No contacts endpoint exists yet, so a request that gets past security ends in 404, not 401.
-        mockMvc.perform(get("/api/contacts").header("Authorization", "Bearer " + matcher.group(1)))
+        // This path has no handler, so a request that gets past security ends in 404, not 401.
+        mockMvc.perform(get("/api/does-not-exist").header("Authorization", "Bearer " + matcher.group(1)))
                 .andExpect(status().isNotFound());
     }
 
@@ -138,7 +138,7 @@ class AuthControllerTest {
         Matcher matcher = Pattern.compile("\"token\":\"([^\"]+)\"").matcher(response);
         assertThat(matcher.find()).isTrue();
 
-        mockMvc.perform(get("/api/contacts").header("Authorization", "bearer " + matcher.group(1)))
+        mockMvc.perform(get("/api/does-not-exist").header("Authorization", "bearer " + matcher.group(1)))
                 .andExpect(status().isNotFound());
     }
 }

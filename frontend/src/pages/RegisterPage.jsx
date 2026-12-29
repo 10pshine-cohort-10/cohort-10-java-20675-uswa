@@ -19,6 +19,9 @@ export default function RegisterPage() {
 
   function handleChange(event) {
     setForm({ ...form, [event.target.name]: event.target.value })
+    if (error.message || Object.keys(error.fields).length > 0) {
+      setError(EMPTY_ERROR)
+    }
   }
 
   // Returns an error object, or null when the form is fine.

@@ -12,26 +12,36 @@ export class ApiError extends Error {
   }
 }
 
+function readStoredToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY)
+  } catch {
+    return null
+  }
+}
+
+// The current token lives in memory; localStorage only persists it across reloads.
+// If storage is unavailable (private mode), the session still works until the tab closes.
+let currentToken = readStoredToken()
+
 export const tokenStorage = {
   get() {
-    try {
-      return localStorage.getItem(TOKEN_KEY)
-    } catch {
-      return null
-    }
+    return currentToken
   },
   set(token) {
+    currentToken = token
     try {
       localStorage.setItem(TOKEN_KEY, token)
     } catch {
-      // Storage can be unavailable (private mode); the session then lasts until reload.
+      // Not persisted; the token stays in memory.
     }
   },
   clear() {
+    currentToken = null
     try {
       localStorage.removeItem(TOKEN_KEY)
     } catch {
-      // Nothing to clear.
+      // Nothing to remove.
     }
   },
 }
@@ -76,7 +86,9 @@ export async function apiRequest(path, { method = 'GET', body, auth = true } = {
   }
 
   if (!response.ok) {
-    if (response.status === 401 && auth) {
+    // Only end the session if it is still the one that made this request. A late 401 from an
+    // old session must not log out a newer login.
+    if (response.status === 401 && auth && token === tokenStorage.get()) {
       onUnauthorized()
     }
     throw new ApiError(payload?.message ?? 'Something went wrong', response.status, payload?.data ?? null)

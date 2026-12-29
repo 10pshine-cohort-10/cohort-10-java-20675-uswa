@@ -37,8 +37,12 @@ export default function ChangePasswordModal({ onClose, onSuccess }) {
     }
   }
 
+  // While the request is running the dialog can't be dismissed, so a finished request
+  // can never close a different dialog that was opened afterwards.
+  const handleDismiss = submitting ? () => {} : onClose
+
   return (
-    <Modal title="Change password" onClose={onClose}>
+    <Modal title="Change password" onClose={handleDismiss}>
       <form onSubmit={handleSubmit} noValidate>
         <Alert>{error.message}</Alert>
         <FormField
@@ -75,7 +79,7 @@ export default function ChangePasswordModal({ onClose, onSuccess }) {
           required
         />
         <div className="modal-actions">
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
+          <button type="button" className="btn btn-secondary" onClick={onClose} disabled={submitting}>
             Cancel
           </button>
           <button type="submit" className="btn btn-primary" disabled={submitting}>

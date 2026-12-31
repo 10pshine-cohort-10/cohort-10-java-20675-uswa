@@ -7,7 +7,8 @@ import Modal from '../../components/Modal.jsx'
 const EMAIL_LABELS = ['work', 'personal', 'other']
 const PHONE_LABELS = ['work', 'home', 'personal', 'mobile', 'other']
 const TOP_FIELDS = ['firstName', 'lastName', 'title']
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Deliberately as lenient as the API's @Email check (it also accepts addresses like user@localhost).
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/
 const PHONE_PATTERN = /^\+?[0-9]{7,15}$/
 
 const EMPTY_ERROR = { message: '', fields: {} }
@@ -208,63 +209,66 @@ export default function ContactFormModal({ contact, onClose, onSaved }) {
     <Modal title={isEdit ? 'Edit contact' : 'New contact'} onClose={handleDismiss} wide>
       <form onSubmit={handleSubmit} noValidate>
         <Alert>{error.message}</Alert>
-        <div className="form-grid">
+        {/* Everything is locked while the request runs, so the saved data always matches the screen. */}
+        <fieldset className="form-lock" disabled={submitting}>
+          <div className="form-grid">
+            <FormField
+              id="firstName"
+              name="firstName"
+              label="First name"
+              autoComplete="off"
+              value={form.firstName}
+              onChange={handleChange}
+              error={error.fields.firstName}
+              required
+            />
+            <FormField
+              id="lastName"
+              name="lastName"
+              label="Last name"
+              autoComplete="off"
+              value={form.lastName}
+              onChange={handleChange}
+              error={error.fields.lastName}
+              required
+            />
+          </div>
           <FormField
-            id="firstName"
-            name="firstName"
-            label="First name"
+            id="title"
+            name="title"
+            label="Title"
             autoComplete="off"
-            value={form.firstName}
+            placeholder="For example, Product designer"
+            value={form.title}
             onChange={handleChange}
-            error={error.fields.firstName}
-            required
+            error={error.fields.title}
           />
-          <FormField
-            id="lastName"
-            name="lastName"
-            label="Last name"
-            autoComplete="off"
-            value={form.lastName}
-            onChange={handleChange}
-            error={error.fields.lastName}
-            required
-          />
-        </div>
-        <FormField
-          id="title"
-          name="title"
-          label="Title"
-          autoComplete="off"
-          placeholder="For example, Product designer"
-          value={form.title}
-          onChange={handleChange}
-          error={error.fields.title}
-        />
 
-        <RowsEditor
-          legend="Email addresses"
-          kind="email"
-          rows={form.emails}
-          labels={EMAIL_LABELS}
-          inputType="email"
-          placeholder="name@example.com"
-          errors={error.fields}
-          onChange={(index, patch) => changeRow('emails', index, patch)}
-          onAdd={() => addRow('emails')}
-          onRemove={(index) => removeRow('emails', index)}
-        />
-        <RowsEditor
-          legend="Phone numbers"
-          kind="phone"
-          rows={form.phones}
-          labels={PHONE_LABELS}
-          inputType="tel"
-          placeholder="03001234567"
-          errors={error.fields}
-          onChange={(index, patch) => changeRow('phones', index, patch)}
-          onAdd={() => addRow('phones')}
-          onRemove={(index) => removeRow('phones', index)}
-        />
+          <RowsEditor
+            legend="Email addresses"
+            kind="email"
+            rows={form.emails}
+            labels={EMAIL_LABELS}
+            inputType="email"
+            placeholder="name@example.com"
+            errors={error.fields}
+            onChange={(index, patch) => changeRow('emails', index, patch)}
+            onAdd={() => addRow('emails')}
+            onRemove={(index) => removeRow('emails', index)}
+          />
+          <RowsEditor
+            legend="Phone numbers"
+            kind="phone"
+            rows={form.phones}
+            labels={PHONE_LABELS}
+            inputType="tel"
+            placeholder="03001234567"
+            errors={error.fields}
+            onChange={(index, patch) => changeRow('phones', index, patch)}
+            onAdd={() => addRow('phones')}
+            onRemove={(index) => removeRow('phones', index)}
+          />
+        </fieldset>
 
         <div className="modal-actions">
           <button type="button" className="btn btn-secondary" onClick={onClose} disabled={submitting}>

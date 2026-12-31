@@ -37,6 +37,12 @@ export default function Modal({ title, onClose, wide = false, children }) {
       }
       const first = items[0]
       const last = items[items.length - 1]
+      if (!dialog.contains(document.activeElement)) {
+        // Focus was lost (for example the focused field got disabled): bring it back inside.
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+        return
+      }
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault()
         last.focus()

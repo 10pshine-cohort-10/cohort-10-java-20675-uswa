@@ -61,13 +61,18 @@ export default function ContactsPage() {
   const [notice, setNotice] = useState('')
 
   // Wait for a pause in typing before searching, and go back to the first page.
+  // Nothing is scheduled when the typed text already matches the current search.
   useEffect(() => {
+    const trimmed = searchInput.trim()
+    if (trimmed === search) {
+      return undefined
+    }
     const timer = setTimeout(() => {
-      setSearch(searchInput.trim())
+      setSearch(trimmed)
       setPage(0)
     }, 300)
     return () => clearTimeout(timer)
-  }, [searchInput])
+  }, [searchInput, search])
 
   // Each combination of search, page and reload gets its own key. A result is only shown
   // as "current" when its key matches, which is how the loading state is derived.
@@ -77,7 +82,14 @@ export default function ContactsPage() {
     let cancelled = false
     listContacts({ page, size: PAGE_SIZE, search })
       .then((data) => {
-        if (!cancelled) setResult({ key, data, error: '' })
+        if (cancelled) return
+        // The page we asked for no longer exists (for example contacts were deleted or edited
+        // so they no longer match). Step back to the last real page instead of showing an empty list.
+        if (data.content.length === 0 && page > 0) {
+          setPage(Math.max(data.totalPages - 1, 0))
+          return
+        }
+        setResult({ key, data, error: '' })
       })
       .catch((err) => {
         if (!cancelled) setResult({ key, data: null, error: err.message })
@@ -110,15 +122,11 @@ export default function ContactsPage() {
     reload()
   }
 
+  // Always reload. If that empties the current page, the fetch above steps back one page.
   function handleDeleted() {
-    const removedLastOnPage = data && data.content.length === 1 && page > 0
     setModal(null)
     setNotice('Contact deleted')
-    if (removedLastOnPage) {
-      setPage(page - 1)
-    } else {
-      reload()
-    }
+    reload()
   }
 
   const total = data ? data.totalElements : 0

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-export default function Modal({ title, onClose, children }) {
+export default function Modal({ title, onClose, wide = false, children }) {
   const dialogRef = useRef(null)
   const onCloseRef = useRef(onClose)
 
@@ -58,7 +58,7 @@ export default function Modal({ title, onClose, children }) {
     <div className="modal-overlay" onClick={() => onCloseRef.current()}>
       <div
         ref={dialogRef}
-        className="modal"
+        className={wide ? 'modal modal-wide' : 'modal'}
         role="dialog"
         aria-modal="true"
         aria-label={title}

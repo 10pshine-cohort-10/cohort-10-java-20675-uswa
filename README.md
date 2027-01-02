@@ -1,6 +1,6 @@
 # Contact Management System
 
-A web application where people register, log in and keep a private address book. Each contact has a name, a title, and any number of labeled email addresses and phone numbers.
+A web application where people register, log in and keep a private address book. Each contact has a name, a title, and up to 10 labeled email addresses and up to 10 labeled phone numbers.
 
 The backend is a Spring Boot REST API with JWT authentication and a SQL Server database. The frontend is a React single-page app.
 
@@ -10,7 +10,7 @@ The backend is a Spring Boot REST API with JWT authentication and a SQL Server d
 - Change your password from the profile screen
 - Contacts: create, view, update and delete
 - Paginated contact list (10 per page, sorted by last name) with search by first or last name
-- Each contact has labeled emails (work, personal, other) and labeled phone numbers (work, home, personal, mobile, other)
+- Each contact has up to 10 labeled emails (work, personal, other) and up to 10 labeled phone numbers (work, home, personal, mobile, other)
 - Every contact belongs to one user; nobody else can see or change it
 - Global error handling with one error format, and application logging with SLF4J and Logback
 
@@ -53,7 +53,7 @@ Each feature package (`auth`, `user`, `contact`) has its own `controller`, `serv
 ### Prerequisites
 
 - Java 17
-- Node.js 20.19 or newer
+- Node.js 20.19 or newer in the 20.x line, 22.13 or newer in the 22.x line, or 24 and newer (Node 21, 22.0 to 22.12 and 23 are not supported by the frontend tools)
 - SQL Server, with an **empty database named `contactdb`** (the tables are created automatically on first start)
 
 ### 1. Start the backend
@@ -65,7 +65,7 @@ The app reads its settings from environment variables, so no secrets are stored 
 | `DB_URL` | JDBC URL, for example `jdbc:sqlserver://localhost:1433;databaseName=contactdb;encrypt=true;trustServerCertificate=true` |
 | `DB_USERNAME` | SQL Server login |
 | `DB_PASSWORD` | SQL Server password |
-| `JWT_SECRET` | A random string of at least 32 characters used to sign tokens |
+| `JWT_SECRET` | A random string of at least 32 characters used to sign tokens. Generate your own (see below) |
 
 Windows (CMD):
 
@@ -74,7 +74,7 @@ cd backend
 set DB_URL=jdbc:sqlserver://localhost:1433;databaseName=contactdb;encrypt=true;trustServerCertificate=true
 set DB_USERNAME=your_sql_user
 set DB_PASSWORD=your_sql_password
-set JWT_SECRET=a-long-random-string-of-at-least-32-characters
+set JWT_SECRET=replace_me
 gradlew bootRun
 ```
 
@@ -85,13 +85,17 @@ cd backend
 export DB_URL="jdbc:sqlserver://localhost:1433;databaseName=contactdb;encrypt=true;trustServerCertificate=true"
 export DB_USERNAME=your_sql_user
 export DB_PASSWORD=your_sql_password
-export JWT_SECRET=a-long-random-string-of-at-least-32-characters
+export JWT_SECRET=replace_me
 ./gradlew bootRun
 ```
+
+`replace_me` is only a placeholder: it is too short, so the app refuses to start with it. Replace it with your own secret of at least 32 characters, made with a password generator or with `openssl rand -base64 48`. Never reuse a secret that is written in this README, and never commit yours.
 
 The API runs on `http://localhost:8080`.
 
 ### 2. Start the frontend
+
+The backend keeps its terminal busy, so open a **new terminal in the repository root** (leave the backend running in the first one) and run:
 
 ```bash
 cd frontend
